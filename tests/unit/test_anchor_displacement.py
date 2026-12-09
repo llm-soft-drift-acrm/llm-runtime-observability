@@ -141,3 +141,15 @@ def test_requires_at_least_one_turn_after_the_anchor():
 def test_rejects_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
         AnchorMonitor(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        ("", "valid anchor", "valid continuation"),
+        ("valid anchor", "valid response", "!!!"),
+    ],
+)
+def test_rejects_turns_without_tokens(lines):
+    with pytest.raises(ValueError, match="at least one token"):
+        AnchorMonitor().evaluate(conv(*lines))
