@@ -89,7 +89,10 @@ class AnchorMonitor:
         )
         if len(normalized) < self.anchor_turns + 1:
             raise ValueError(f"at least {self.anchor_turns + 1} turns are required")
-        vectors = tuple(_vector(_tokens(t.text)) for t in normalized)
+        tokenized = tuple(_tokens(t.text) for t in normalized)
+        if any(not tokens for tokens in tokenized):
+            raise ValueError("all turns must contain at least one token")
+        vectors = tuple(_vector(tokens) for tokens in tokenized)
         anchor = _sum_vectors(vectors[: self.anchor_turns])
 
         displacement: list[float] = []
